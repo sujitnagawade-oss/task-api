@@ -27,4 +27,28 @@ router.post("/", (req, res) => {
   res.status(201).json(task);
 });
 
+router.put("/:id", (req, res) => {
+  const task = findById(Number(req.params.id));
+  if (!task) return res.status(404).json({ error: "Task not found" });
+
+  const errors = validateTask(req.body);
+  if (errors.length) return res.status(400).json({ errors });
+
+  const { title, description, completed = task.completed } = req.body;
+  Object.assign(task, {
+    title: title.trim(),
+    description: description.trim(),
+    completed,
+  });
+  res.json(task);
+});
+
+router.delete("/:id", (req, res) => {
+  const index = tasks.findIndex((task) => task.id === Number(req.params.id));
+  if (index === -1) return res.status(404).json({ error: "Task not found" });
+
+  tasks.splice(index, 1);
+  res.status(204).end();
+});
+
 module.exports = router;
