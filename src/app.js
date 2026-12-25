@@ -1,7 +1,11 @@
-const express=require("express");
+const express = require("express");
+const { notFound, errorHandler } = require("./errors");
 
-const app=express();
+const app = express();
 
 app.use(express.json());
 app.use("/tasks", require("./routes/tasks"));
-module.exports=app;
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;
