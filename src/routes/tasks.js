@@ -1,9 +1,12 @@
 const router = require("express").Router();
 const { tasks, findById, createId  } = require("../store");
 const validateTask = require("../validate");
+const queryTasks = require("../query");
 
 router.get("/", (req, res) => {
-  res.json(tasks);
+  const result = queryTasks(tasks, req.query);
+  if (!result) return res.status(400).json({ error: "Invalid query parameters" });
+  res.json(result);
 });
 
 router.get("/:id", (req, res) => {
