@@ -2,6 +2,7 @@ const router = require("express").Router();
 const { tasks, findById, createId  } = require("../store");
 const validateTask = require("../validate");
 const queryTasks = require("../query");
+const { authenticate, authorize } = require("../auth");
 
 router.get("/", (req, res) => {
   const result = queryTasks(tasks, req.query);
@@ -15,7 +16,7 @@ router.get("/:id", (req, res) => {
   res.json(task);
 });
 
-router.post("/", (req, res) => {
+router.post("/", authenticate, (req, res) => {
   const errors = validateTask(req.body);
   if (errors.length) return res.status(400).json({ errors });
 
@@ -30,7 +31,7 @@ router.post("/", (req, res) => {
   res.status(201).json(task);
 });
 
-router.put("/:id", (req, res) => {
+router.put("/:id", authenticate, (req, res) => {
   const task = findById(Number(req.params.id));
   if (!task) return res.status(404).json({ error: "Task not found" });
 
@@ -46,7 +47,7 @@ router.put("/:id", (req, res) => {
   res.json(task);
 });
 
-router.delete("/:id", (req, res) => {
+router.delete("/:id", authenticate, authorize("admin"), (req, res) => {
   const index = tasks.findIndex((task) => task.id === Number(req.params.id));
   if (index === -1) return res.status(404).json({ error: "Task not found" });
 
